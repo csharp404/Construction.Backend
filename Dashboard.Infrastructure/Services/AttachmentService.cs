@@ -132,6 +132,7 @@ public class AttachmentService(IGenericRepository<Attachment> _repositoryAttachm
     {
         try
         {
+
             var attachmentsQuery = await _repositoryAttachment.Where(a => a.AgreementId == agreementId);
             var attachments = attachmentsQuery.ToList();
             var attachmentData = attachments.Adapt<List<GetAttachmentMetaData>>();
