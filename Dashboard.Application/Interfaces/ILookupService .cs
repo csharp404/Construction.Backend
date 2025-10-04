@@ -5,5 +5,5 @@ namespace Dashboard.Application.Interfaces;
 
 public interface ILookupService 
 {
-    Task<Response<List<LookupDto>>> GetAllAsync(string lookupName);
+    public Task<Response<Dictionary<string, List<LookupDto>>>> GetAllAsync(List<string> lookupNames);
 }

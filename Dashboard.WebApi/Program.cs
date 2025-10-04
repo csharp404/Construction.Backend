@@ -46,6 +46,9 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-
+app.UseCors(builder =>
+    builder.WithOrigins("http://localhost:4200")
+           .AllowAnyMethod()
+           .AllowAnyHeader());
 
 app.Run();

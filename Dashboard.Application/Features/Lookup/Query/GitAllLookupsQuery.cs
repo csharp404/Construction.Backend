@@ -4,6 +4,6 @@ using MediatR;
 
 namespace Dashboard.Application.Features.Lookup.Query;
 
-public sealed record GetAllLookupsRequestQuery(string LookupName) : IRequest<Response<List<LookupDto>>>;
+public sealed record GetAllLookupsRequestQuery(List<string> LookupName) : IRequest<Response<Dictionary<string, List<LookupDto>>>>;
 
-public sealed record GetAllLookupsResponseQuery(Response<List<LookupDto>> response);
+public sealed record GetAllLookupsResponseQuery(Response<Dictionary<string, List<LookupDto>>> response);

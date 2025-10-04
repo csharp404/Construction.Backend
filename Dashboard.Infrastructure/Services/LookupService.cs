@@ -15,25 +15,36 @@ public class LookupService(IServiceProvider serviceProvider, LookupRegistry look
     private readonly IServiceProvider _serviceProvider = serviceProvider;
     private readonly LookupRegistry _lookupRegistry = lookupRegistry;
 
-    public async Task<Response<List<LookupDto>>> GetAllAsync(string lookupName)
+    public async Task<Response<Dictionary<string, List<LookupDto>>>> GetAllAsync(List<string> lookupNames)
     {
         try
         {
-            if (!_lookupRegistry.LookupMap.TryGetValue(lookupName.ToLower(), out var entityType))
-                return new Response<List<LookupDto>>(ResponseMessages.Lookup.NotFound);
+            var resultDict = new Dictionary<string, List<LookupDto>>();
 
-            var repoType = typeof(IGenericRepository<>).MakeGenericType(entityType);
-            dynamic repo = _serviceProvider.GetRequiredService(repoType);
+            foreach (var lookupName in lookupNames)
+            {
+                if (!_lookupRegistry.LookupMap.TryGetValue(lookupName.ToLower(), out var entityType))
+                {
+                    resultDict[lookupName] = new List<LookupDto>(); // or skip/add null
+                    continue;
+                }
 
-            var entities = await repo.GetAllAsync();
-            var list = ((IEnumerable<BaseLookup>)entities).ToList();
+                var repoType = typeof(IGenericRepository<>).MakeGenericType(entityType);
+                dynamic repo = _serviceProvider.GetRequiredService(repoType);
 
-            var result = list.Adapt<List<LookupDto>>();
-            return new Response<List<LookupDto>>(result, ResponseMessages.Lookup.RetrievedSuccessfully);
+                var entities = await repo.GetAllAsync();
+                var list = ((IEnumerable<BaseLookup>)entities).ToList();
+
+                var mappedList = list.Adapt<List<LookupDto>>();
+                resultDict[lookupName] = mappedList;
+            }
+
+            return new Response<Dictionary<string, List<LookupDto>>>(resultDict, ResponseMessages.Lookup.RetrievedSuccessfully);
         }
         catch (Exception ex)
         {
-            return new Response<List<LookupDto>>($"{ResponseMessages.Lookup.RetrieveError}: {ex.Message}");
+            return new Response<Dictionary<string, List<LookupDto>>>($"{ResponseMessages.Lookup.RetrieveError}: {ex.Message}");
         }
     }
+
 }

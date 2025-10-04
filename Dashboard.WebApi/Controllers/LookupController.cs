@@ -12,8 +12,8 @@ namespace Dashboard.WebApi.Controllers
     {
         private readonly IMediator _mediator = mediator;
 
-        [HttpGet("{lookupName}")]
-        public async Task<IActionResult> GetAllLookups(string lookupName)
+        [HttpPost]
+        public async Task<IActionResult> GetAllLookups(List<string> lookupName)
         {
             var query = new GetAllLookupsRequestQuery(lookupName);
             var result = await _mediator.Send(query);
